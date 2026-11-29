@@ -1,0 +1,69 @@
+{% extends "library/base.html" %}
+
+{% block title %}
+    {% if reading_type == "IMAGE" %}
+        Sách hình | Mộc Thư
+    {% else %}
+        Sách chữ | Mộc Thư
+    {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="container page-wrap">
+
+    <div class="breadcrumbs">
+        <a href="{% url 'home' %}">Trang chủ</a>
+        <span>›</span>
+        <span>Đọc online</span>
+    </div>
+
+    <section class="section-heading">
+        <span class="eyebrow blue">THƯ VIỆN TRỰC TUYẾN</span>
+
+        <h1>
+            {% if reading_type == "IMAGE" %}
+                Sách hình
+            {% else %}
+                Sách chữ
+            {% endif %}
+        </h1>
+
+        <p>
+            {% if reading_type == "IMAGE" %}
+                Khám phá Manga, Manhwa, Manhua và Comic yêu thích.
+            {% else %}
+                Thưởng thức tiểu thuyết, sách học tập và tài liệu nghiên cứu.
+            {% endif %}
+        </p>
+    </section>
+
+    <div class="book-grid">
+        {% for item in books %}
+            <a class="book-card"
+               href="{% url 'online_book_detail' item.pk %}">
+
+                {% if item.book.cover_url %}
+                    <img src="{{ item.book.cover_url }}"
+                         alt="{{ item.book.title }}">
+                {% else %}
+                    <div class="cover-placeholder">
+                        <strong>{{ item.book.title }}</strong>
+                        <small>{{ item.book.author }}</small>
+                    </div>
+                {% endif %}
+
+                <div class="book-card-info">
+                    <h3>{{ item.book.title }}</h3>
+                    <p>{{ item.book.author }}</p>
+                    <span>
+                        {{ item.get_online_category_display }}
+                    </span>
+                </div>
+            </a>
+        {% empty %}
+            <p>Hiện chưa có sách online nào được xuất bản.</p>
+        {% endfor %}
+    </div>
+
+</div>
+{% endblock %}

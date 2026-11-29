@@ -1,0 +1,16 @@
+{% extends "library/base.html" %}
+{% block title %}Danh sách sách | Mộc Thư{% endblock %}
+{% block content %}
+<div class="container page-wrap">
+  <div class="breadcrumbs"><a href="{% url 'home' %}">Trang chủ</a><span>›</span><span>Sách</span></div>
+  <div class="catalog-layout">
+    <aside class="sidebar"><h3>Thể loại</h3><a class="category-option {% if not selected_category %}selected{% endif %}" href="{% url 'book_list' %}">▦ &nbsp; Tất cả sách <span>{{ books.count }}</span></a>{% for category in categories %}<a class="category-option {% if selected_category == category.id|stringformat:'s' %}selected{% endif %}" href="{% url 'book_list' %}?category={{ category.id }}">{{ category.name }}</a>{% endfor %}<div class="sidebar-note"><b>Mẹo tìm sách</b><p>Nhập tên sách, tác giả hoặc mã ISBN để tìm nhanh cuốn sách bạn cần.</p></div></aside>
+    <section class="catalog-main">
+      <div class="section-heading catalog-title"><div><span class="eyebrow blue">KHÁM PHÁ KHO SÁCH</span><h1>Danh sách sách</h1><p class="muted">Tìm cuốn sách phù hợp với hành trình tri thức của bạn.</p></div></div>
+      <form class="catalog-filters" method="get"><input name="q" value="{{ query }}" placeholder="⌕  Tìm kiếm tên sách, tác giả, ISBN..."><select name="category"><option value="">Tất cả thể loại</option>{% for category in categories %}<option value="{{ category.id }}" {% if selected_category == category.id|stringformat:'s' %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select><select name="sort"><option value="title" {% if sort == 'title' %}selected{% endif %}>Tên A–Z</option><option value="newest" {% if sort == 'newest' %}selected{% endif %}>Mới cập nhật</option></select><button class="btn">Tìm kiếm</button></form>
+      <div class="result-line">Tìm thấy <b>{{ books.count }}</b> cuốn sách</div>
+      {% if books %}<div class="book-grid catalog-grid">{% for book in books %}{% include "library/partials/book_card.html" with book=book %}{% endfor %}</div>{% else %}<div class="empty-state"><div class="empty-icon">⌕</div><h3>Chưa tìm thấy sách phù hợp</h3><p>Thử từ khóa khác hoặc chọn tất cả thể loại.</p><a class="btn" href="{% url 'book_list' %}">Xóa bộ lọc</a></div>{% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

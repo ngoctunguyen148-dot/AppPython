@@ -1,0 +1,5 @@
+{% extends "library/base.html" %}
+{% block title %}Xác nhận xóa | Mộc Thư{% endblock %}
+{% block content %}
+<div class="container page-wrap narrow-page"><div class="form-panel confirm-panel"><span class="confirm-icon">!</span><h1>Xác nhận xóa sách</h1><p>Bạn có chắc chắn muốn xóa <b>{{ object.title }}</b> không? Thao tác này không thể hoàn tác.</p><form method="post">{% csrf_token %}<div class="form-actions"><button class="btn btn-danger">Xác nhận xóa</button><a class="btn btn-outline" href="{% url cancel_url %}">Quay lại</a></div></form></div></div>
+{% endblock %}

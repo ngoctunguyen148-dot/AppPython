@@ -1,0 +1,41 @@
+{% load static %}
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Thư viện Mộc Thư{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="topbar">
+  <div class="nav-wrap">
+    <a class="brand" href="{% url 'home' %}"><span class="brand-icon">▤</span><span><b>Mộc Thư</b><small>Tri thức lan tỏa · Tương lai rộng mở</small></span></a>
+    <button class="menu-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+    <nav class="nav-links">
+      <a href="{% url 'home' %}">Trang chủ</a>
+      <a href="{% url 'book_list' %}">Sách</a>
+      <a href="{% url 'book_list' %}#the-loai">Thể loại</a>
+      <a href="{% url 'online_image_books' %}">Sách hình</a>
+      <a href="{% url 'online_text_books' %}">Sách chữ</a>
+      {% if user.is_authenticated %}
+        <a href="{% url 'my_loans' %}">Mượn sách</a>
+        {% if user.is_staff %}<a href="{% url 'dashboard' %}">Quản trị</a>{% endif %}
+      {% endif %}
+    </nav>
+    <form class="nav-search" action="{% url 'book_list' %}" method="get"><input name="q" placeholder="Tìm kiếm sách, tác giả..." value="{{ request.GET.q }}"><button aria-label="Tìm kiếm">⌕</button></form>
+    <div class="account">
+      {% if user.is_authenticated %}
+        <span class="user-greeting">{{ user.first_name|default:user.username }}</span>
+        <form action="{% url 'logout' %}" method="post">{% csrf_token %}<button class="link-button">Đăng xuất</button></form>
+      {% else %}
+        <a href="{% url 'login' %}">Đăng nhập</a><a class="small-primary" href="{% url 'register' %}">Đăng ký</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% if messages %}<div class="messages">{% for message in messages %}<div class="message {{ message.tags }}">{{ message }}<button onclick="this.parentElement.remove()">×</button></div>{% endfor %}</div>{% endif %}
+<main>{% block content %}{% endblock %}</main>
+<footer class="footer"><div class="footer-inner"><a class="brand footer-brand" href="{% url 'home' %}"><span class="brand-icon">▤</span><span><b>Mộc Thư</b><small>Tri thức lan tỏa · Tương lai rộng mở</small></span></a><div>© {% now "Y" %} Thư viện Mộc Thư</div><div class="footer-links"><a href="{% url 'home' %}">Trang chủ</a><a href="{% url 'book_list' %}">Sách</a><a href="{% url 'book_list' %}">Thể loại</a></div></div></footer>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{% extends "library/base.html" %}
+{% block title %}Quản lý thể loại | Mộc Thư{% endblock %}
+{% block content %}
+<div class="container page-wrap"><div class="breadcrumbs"><a href="{% url 'dashboard' %}">Quản trị</a><span>›</span><span>Thể loại</span></div><div class="section-heading"><div><span class="eyebrow blue">PHÂN LOẠI KHO SÁCH</span><h1>Quản lý thể loại</h1></div><a class="btn" href="{% url 'category_create' %}">＋ Thêm thể loại</a></div><div class="table-card"><div class="table-scroll"><table><thead><tr><th>STT</th><th>Tên thể loại</th><th>Mô tả</th><th>Số đầu sách</th></tr></thead><tbody>{% for category in categories %}<tr><td>{{ forloop.counter }}</td><td><b>{{ category.name }}</b></td><td>{{ category.description|default:"—" }}</td><td>{{ category.book_count }}</td></tr>{% empty %}<tr><td colspan="4" class="table-empty">Chưa có thể loại nào.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

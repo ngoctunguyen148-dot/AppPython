@@ -1,0 +1,121 @@
+
+{% extends "library/base.html" %}
+{% block title %}Quản lý độc giả | Mộc Thư{% endblock %}
+
+{% block content %}
+<div class="container page-wrap">
+
+    <div class="breadcrumbs">
+        <a href="{% url 'dashboard' %}">Quản trị</a>
+        <span>›</span>
+        <span>Quản lý độc giả</span>
+    </div>
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow blue">THÀNH VIÊN</span>
+            <h1>Quản lý độc giả</h1>
+            <p class="muted">Theo dõi tài khoản, lượt mượn và tình trạng vi phạm.</p>
+        </div>
+    </div>
+
+    <form class="catalog-filters admin-filters" method="get">
+        <input
+            name="q"
+            value="{{ request.GET.q }}"
+            placeholder="Tìm tên đăng nhập hoặc email..."
+        >
+        <button class="btn">Tìm kiếm</button>
+    </form>
+
+    <div class="table-card">
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tài khoản</th>
+                        <th>Email</th>
+                        <th>Số lượt mượn</th>
+                        <th>Số lần quá hạn</th>
+                        <th>Trạng thái</th>
+                        <th>Lý do khóa</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for reader in readers %}
+                    <tr>
+                        <td>
+                            <b>{{ reader.username }}</b>
+                            <small>ID: {{ reader.id }}</small>
+                        </td>
+
+                        <td>{{ reader.email|default:"—" }}</td>
+
+                        <td>{{ reader.total_borrows }}</td>
+
+                        <td>
+                            <span class="{% if reader.overdue_count %}text-danger{% else %}text-success{% endif %}">
+                                {{ reader.overdue_count }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if reader.member_profile.is_banned %}
+                                <span class="text-danger">Đã khóa</span>
+                            {% else %}
+                                <span class="text-success">Hoạt động</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {{ reader.member_profile.ban_reason|default:"—" }}
+                        </td>
+
+                        <td>
+                            <div class="table-actions">
+                                {% if reader.member_profile.is_banned %}
+                                <form method="post"
+                                      action="{% url 'toggle_reader_ban' reader.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="unban">
+                                    <button class="btn btn-small" type="submit">
+                                        Mở khóa
+                                    </button>
+                                </form>
+                                {% else %}
+                                <form method="post"
+                                      action="{% url 'toggle_reader_ban' reader.pk %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="ban">
+                                    <input
+                                        type="text"
+                                        name="reason"
+                                        placeholder="Lý do khóa..."
+                                        maxlength="250"
+                                        required
+                                    >
+                                    <button class="btn btn-small btn-danger" type="submit">
+                                        Khóa
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="table-empty">
+                            Chưa có tài khoản độc giả.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "library/base.html" %}
+
+{% block title %}Thanh toán | Mộc Thư{% endblock %}
+
+{% block content %}
+<div class="container page-wrap">
+    <div style="
+        max-width: 650px;
+        margin: 30px auto;
+        padding: 28px;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 5px 25px rgba(0,0,0,0.08);
+    ">
+        <h2 style="text-align:center;color:#1769aa;">
+            Thanh toán đơn hàng
+        </h2>
+
+        <p style="text-align:center;color:#777;">
+            Thư viện Mộc Thư
+        </p>
+
+        <hr>
+
+        <p>
+            <strong>Mã đơn hàng:</strong>
+            {{ payment.order_code }}
+        </p>
+
+        <p>
+            <strong>Sản phẩm:</strong>
+            {% if payment.book %}
+                {{ payment.book.title }}
+            {% elif payment.chapter %}
+                {{ payment.chapter.title }}
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>Loại thanh toán:</strong>
+            {{ payment.get_payment_type_display }}
+        </p>
+
+        <h2 style="
+            text-align:center;
+            color:#e53935;
+            margin:25px 0;
+        ">
+            {{ payment.amount|floatformat:0 }} VNĐ
+        </h2>
+
+        {% if payment.status == "PENDING" %}
+            {% if qr_url %}
+                <div style="text-align:center;">
+                    <p><strong>Quét mã QR để chuyển khoản</strong></p>
+
+                    <img
+                        src="{{ qr_url }}"
+                        alt="Mã QR thanh toán"
+                        style="
+                            width:260px;
+                            max-width:100%;
+                            border:1px solid #ddd;
+                            border-radius:12px;
+                            padding:8px;
+                        "
+                    >
+
+                    <p style="margin-top:15px;">
+                        <strong>Ngân hàng:</strong> TPBank
+                    </p>
+
+                    <p>
+                        <strong>Nội dung chuyển khoản:</strong>
+                    </p>
+
+                    <div style="
+                        padding:12px;
+                        background:#eef5ff;
+                        border-radius:8px;
+                        font-weight:bold;
+                        color:#1769aa;
+                    ">
+                        {{ payment.transfer_content }}
+                    </div>
+                </div>
+            {% else %}
+                <p style="color:#c62828;text-align:center;">
+                    Chưa cấu hình số tài khoản TPBank.
+                </p>
+            {% endif %}
+
+            <div style="
+                margin-top:20px;
+                padding:14px;
+                background:#fff8e1;
+                border-radius:8px;
+                color:#795548;
+            ">
+                Đơn hàng đang chờ thanh toán.
+                Sau khi chuyển khoản, hệ thống sẽ xác nhận
+                giao dịch qua SePay.
+            </div>
+
+        {% elif payment.status == "PAID" %}
+            <div style="
+                padding:18px;
+                background:#e8f5e9;
+                color:#2e7d32;
+                border-radius:8px;
+                text-align:center;
+            ">
+                <strong>Thanh toán thành công!</strong>
+                <p>Đơn hàng đã được xác nhận.</p>
+            </div>
+
+        {% else %}
+            <p style="color:#c62828;text-align:center;">
+                Đơn hàng không còn ở trạng thái chờ thanh toán.
+            </p>
+        {% endif %}
+
+        <div style="text-align:center;margin-top:25px;">
+            <a href="{% url 'home' %}" class="btn btn-outline">
+                Quay về trang chủ
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

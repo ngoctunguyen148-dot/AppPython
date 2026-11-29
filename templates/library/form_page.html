@@ -1,0 +1,5 @@
+{% extends "library/base.html" %}
+{% block title %}{{ page_title }} | Mộc Thư{% endblock %}
+{% block content %}
+<div class="container page-wrap narrow-page"><div class="breadcrumbs"><a href="{% url 'dashboard' %}">Quản trị</a><span>›</span><a href="{% url cancel_url %}">Quay lại</a><span>›</span><span>{{ page_title }}</span></div><div class="form-panel"><span class="eyebrow blue">QUẢN TRỊ THƯ VIỆN</span><h1>{{ page_title }}</h1><form method="post">{% csrf_token %}{% for field in form %}<div class="form-field"><label for="{{ field.id_for_label }}">{{ field.label }}</label>{{ field }}{% if field.help_text %}<small class="help-text">{{ field.help_text|safe }}</small>{% endif %}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>{% endfor %}{% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}<div class="form-actions"><button class="btn">Lưu thông tin</button><a class="btn btn-outline" href="{% url cancel_url %}">Hủy</a></div></form></div></div>
+{% endblock %}

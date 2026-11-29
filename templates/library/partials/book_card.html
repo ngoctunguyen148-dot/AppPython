@@ -1,0 +1,7 @@
+<article class="book-card">
+  <a class="cover-link" href="{% url 'book_detail' book.pk %}">
+    {% if book.cover_url %}<img class="book-cover" src="{{ book.cover_url }}" alt="Bìa {{ book.title }}" loading="lazy">
+    {% else %}<div class="cover-placeholder"><span class="cover-mini">MỘC THƯ · {{ book.category.name|default:"SÁCH" }}</span><strong>{{ book.title }}</strong><small>{{ book.author }}</small><span class="cover-mark">▤</span></div>{% endif %}
+  </a>
+  <div class="book-card-body"><a class="book-title" href="{% url 'book_detail' book.pk %}">{{ book.title }}</a><p class="book-author">{{ book.author }}</p><span class="book-category">{{ book.category.name|default:"Chưa phân loại" }}</span><div class="book-meta"><span class="rating">★ 4.8</span><span class="availability {% if book.available_copies %}available{% else %}unavailable{% endif %}">{% if book.available_copies %}Còn {{ book.available_copies }} cuốn{% else %}Hết sách{% endif %}</span></div><a class="btn btn-card" href="{% url 'book_detail' book.pk %}">Xem chi tiết</a></div>
+</article>

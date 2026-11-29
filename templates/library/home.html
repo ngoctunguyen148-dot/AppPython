@@ -1,0 +1,24 @@
+{% extends "library/base.html" %}
+{% block title %}Trang chủ | Thư viện Mộc Thư{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-shade"></div>
+  <div class="hero-content">
+    <span class="eyebrow">KHÔNG GIAN TRI THỨC</span>
+    <h1>Chào mừng đến với<br>Thư viện Mộc Thư</h1>
+    <p>Sách là người bạn đồng hành tuyệt vời trên con đường tri thức.</p>
+    <form class="hero-search" action="{% url 'book_list' %}" method="get"><input name="q" placeholder="Tìm kiếm sách, tác giả, thể loại..."><button>Tìm sách <span>→</span></button></form>
+    <div class="hero-tags"><a href="{% url 'book_list' %}?q=Python">Python</a><a href="{% url 'book_list' %}?q=Java">Java</a><a href="{% url 'book_list' %}?q=Văn học">Văn học</a><a href="{% url 'book_list' %}?q=Kỹ năng">Kỹ năng sống</a><a href="{% url 'book_list' %}?q=Khoa học">Khoa học</a></div>
+  </div>
+  <div class="hero-dots"><i></i><i></i></div>
+</section>
+<section class="section container" id="sach-noi-bat">
+  <div class="section-heading"><div><span class="eyebrow blue">GỢI Ý DÀNH CHO BẠN</span><h2>Sách nổi bật</h2></div><a class="more-link" href="{% url 'book_list' %}">Xem tất cả <span>→</span></a></div>
+  {% if featured %}<div class="book-grid featured-grid">{% for book in featured %}{% include "library/partials/book_card.html" with book=book %}{% endfor %}</div>
+  {% else %}<div class="empty-state"><div class="empty-icon">▤</div><h3>Thư viện đang chuẩn bị những cuốn sách đầu tiên</h3><p>Hãy đăng nhập trang quản trị để thêm sách, hoặc chạy lệnh tạo dữ liệu mẫu trong README.</p><a class="btn" href="{% url 'book_list' %}">Khám phá danh sách sách</a></div>{% endif %}
+</section>
+<section class="category-band" id="the-loai"><div class="container"><div class="section-heading"><div><span class="eyebrow blue">KHÁM PHÁ THEO CHỦ ĐỀ</span><h2>Thể loại sách</h2></div><a class="more-link" href="{% url 'book_list' %}">Tất cả thể loại →</a></div><div class="category-grid">
+{% for category in categories %}<a class="category-tile" href="{% url 'book_list' %}?category={{ category.id }}"><span class="category-symbol">▤</span><span><b>{{ category.name }}</b><small>{{ category.book_count }} cuốn sách</small></span><span class="category-arrow">→</span></a>{% empty %}<p>Thể loại sách sẽ được cập nhật sớm.</p>{% endfor %}
+</div></div></section>
+<section class="container benefit-row"><div><span>✦</span><b>Tri thức chọn lọc</b><small>Kho sách đa dạng chủ đề</small></div><div><span>◷</span><b>Mượn sách tiện lợi</b><small>Theo dõi hạn trả rõ ràng</small></div><div><span>♡</span><b>Đọc sách mỗi ngày</b><small>Nuôi dưỡng thói quen tốt</small></div></section>
+{% endblock %}

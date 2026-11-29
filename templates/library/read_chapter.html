@@ -1,0 +1,127 @@
+{% extends "library/base.html" %}
+
+{% block title %}
+    {{ chapter.title }} | {{ chapter.online_book.book.title }}
+{% endblock %}
+
+{% block content %}
+<div class="container page-wrap reader-page">
+
+    <div class="breadcrumbs">
+        <a href="{% url 'home' %}">Trang chủ</a>
+        <span>›</span>
+        <a href="{% url 'online_book_detail' chapter.online_book.pk %}">
+            {{ chapter.online_book.book.title }}
+        </a>
+        <span>›</span>
+        <span>{{ chapter.title }}</span>
+    </div>
+
+    <header class="reader-header">
+        <span class="eyebrow blue">
+            {{ chapter.online_book.get_online_category_display }}
+        </span>
+
+        <h1>{{ chapter.online_book.book.title }}</h1>
+
+        <h2>
+            Chương {{ chapter.chapter_number }}:
+            {{ chapter.title }}
+        </h2>
+    </header>
+
+    
+    {% if can_read_chapter %}
+
+    {% if chapter.online_book.reading_type == "TEXT" %}
+
+        <article class="text-reader">
+            {% if chapter.text_content %}
+                {{ chapter.text_content|linebreaks }}
+            {% else %}
+                <p>Nội dung chương đang được cập nhật.</p>
+            {% endif %}
+        </article>
+
+        {% else %}
+
+        <div class="image-reader">
+            {% for page in pages %}
+                {% if page.image %}
+                    <img src="{{ page.image.url }}"
+                         alt="Trang {{ page.page_number }} - {{ chapter.title }}"
+                         loading="lazy">
+                {% elif page.image_url %}
+                    <img src="{{ page.image_url }}"
+                         alt="Trang {{ page.page_number }} - {{ chapter.title }}"
+                         loading="lazy">
+                {% endif %}
+            {% empty %}
+                <p>Chương này hiện chưa có trang truyện.</p>
+            {% endfor %}
+        </div>
+
+    {% endif %}
+
+    {% else %}
+
+    <section class="borrow-panel chapter-payment-panel">
+        <span class="panel-icon">🔒</span>
+        <h3>Chương có tính phí</h3>
+
+        <p>
+            Bạn cần thanh toán để mở khóa chương này.
+        </p>
+
+        <h2>
+            {{ chapter.price|floatformat:0 }} VNĐ
+        </h2>
+
+        {% if user.is_authenticated %}
+            <form method="post"
+                  action="{% url 'pay_chapter' chapter.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-wide">
+                    Mở khóa bằng QR →
+                </button>
+            </form>
+        {% else %}
+            <a class="btn btn-wide"
+               href="{% url 'login' %}?next={{ request.path }}">
+                Đăng nhập để mở khóa
+            </a>
+        {% endif %}
+    </section>
+
+    {% endif %}
+
+
+            <div class="reader-navigation">
+
+                {% if previous_chapter %}
+                    <a class="btn btn-outline"
+                    href="{% url 'read_chapter' previous_chapter.pk %}">
+                        ← Chương trước
+                    </a>
+                {% else %}
+                    <span></span>
+                {% endif %}
+
+                <a class="btn btn-outline"
+                href="{% url 'online_book_detail' chapter.online_book.pk %}">
+                    Danh sách chương
+                </a>
+
+                {% if next_chapter %}
+                    <a class="btn btn-primary"
+                    href="{% url 'read_chapter' next_chapter.pk %}">
+                        Chương tiếp theo →
+                    </a>
+                {% else %}
+                    <span></span>
+                {% endif %}
+
+            </div>
+
+</div>
+{% endblock %}

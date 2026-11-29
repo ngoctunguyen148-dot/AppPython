@@ -1,0 +1,151 @@
+
+{% extends "library/base.html" %}
+{% block title %}Tổng quan quản trị | Mộc Thư{% endblock %}
+{% block content %}
+<div class="container page-wrap">
+
+    <div class="breadcrumbs">
+        <a href="{% url 'home' %}">Trang chủ</a>
+        <span>›</span>
+        <span>Quản trị</span>
+    </div>
+
+    <div class="admin-heading">
+        <div>
+            <span class="eyebrow blue">TRUNG TÂM ĐIỀU HÀNH</span>
+            <h1>Tổng quan thư viện</h1>
+            <p class="muted">
+                Xin chào {{ user.first_name|default:user.username }},
+                đây là tình hình hoạt động của thư viện.
+            </p>
+        </div>
+        <a class="btn" href="{% url 'book_create' %}">＋ Thêm sách mới</a>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <span class="stat-icon blue-bg">▤</span>
+            <div>
+                <small>Tổng đầu sách</small>
+                <strong>{{ book_count }}</strong>
+                <small>Đầu sách trong kho</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon green-bg">♙</span>
+            <div>
+                <small>Độc giả</small>
+                <strong>{{ reader_count }}</strong>
+                <small>Đã từng mượn sách</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon purple-bg">♧</span>
+            <div>
+                <small>Phiếu mượn</small>
+                <strong>{{ loan_count }}</strong>
+                <small>Tổng lượt mượn</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <span class="stat-icon orange-bg">◷</span>
+            <div>
+                <small>Sách quá hạn</small>
+                <strong>{{ overdue_count }}</strong>
+                <small>Cần theo dõi</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- CÁC CHỨC NĂNG QUẢN TRỊ -->
+    <div class="admin-shortcuts">
+
+        <a href="{% url 'manage_books' %}">
+            <span>▤</span>
+            <b>Quản lý sách</b>
+            <small>Thêm, sửa, xóa sách</small>
+            <i>→</i>
+        </a>
+
+        <!-- CHỨC NĂNG MỚI: QUẢN LÝ ĐỘC GIẢ -->
+        <a href="{% url 'manage_readers' %}">
+            <span>♙</span>
+            <b>Quản lý độc giả</b>
+            <small>Xem tài khoản, khóa và mở khóa</small>
+            <i>→</i>
+        </a>
+
+        <a href="{% url 'manage_categories' %}">
+            <span>▦</span>
+            <b>Thể loại</b>
+            <small>Phân loại kho sách</small>
+            <i>→</i>
+        </a>
+
+        <a href="{% url 'manage_loans' %}">
+            <span>⇄</span>
+            <b>Mượn và trả</b>
+            <small>Quản lý phiếu mượn</small>
+            <i>→</i>
+        </a>
+
+        <a href="/django-admin/">
+            <span>⚙</span>
+            <b>Django Admin</b>
+            <small>Quản lý tài khoản và dữ liệu</small>
+            <i>→</i>
+        </a>
+
+    </div>
+
+    <div class="dashboard-columns">
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Lượt mượn 6 tháng gần đây</h2>
+                    <p class="muted">Số phiếu được tạo theo tháng</p>
+                </div>
+            </div>
+
+            <div class="bar-chart">
+                {% for item in monthly %}
+                <div class="bar-column">
+                    <span class="bar-value">{{ item.count }}</span>
+                    <div class="bar"></div>
+                    <small>{{ item.label }}</small>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-heading">
+                <div>
+                    <h2>Sách được mượn nhiều</h2>
+                    <p class="muted">Xếp theo số lượt mượn</p>
+                </div>
+            </div>
+
+            <div class="popular-list">
+                {% for book in popular_books %}
+                <div>
+                    <span class="rank">{{ forloop.counter }}</span>
+                    <span class="popular-name">
+                        <b>{{ book.title }}</b>
+                        <small>{{ book.author }}</small>
+                    </span>
+                    <strong>{{ book.loan_count }} lượt</strong>
+                </div>
+                {% empty %}
+                <p>Chưa có dữ liệu mượn sách.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+    </div>
+</div>
+{% endblock %}

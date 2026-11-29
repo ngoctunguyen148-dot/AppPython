@@ -1,0 +1,83 @@
+{% extends "library/base.html" %}
+
+{% block title %}{{ online_book.book.title }} | Mộc Thư{% endblock %}
+
+{% block content %}
+<div class="container page-wrap">
+
+    <div class="breadcrumbs">
+        <a href="{% url 'home' %}">Trang chủ</a>
+        <span>›</span>
+        <a href="{% if online_book.reading_type == 'IMAGE' %}{% url 'online_image_books' %}{% else %}{% url 'online_text_books' %}{% endif %}">Đọc online</a>
+        <span>›</span>
+        <span>{{ online_book.book.title }}</span>
+    </div>
+
+    <section class="detail-layout">
+
+        <div class="detail-cover-wrap">
+            {% if online_book.book.cover_url %}
+                <img class="detail-cover"
+                     src="{{ online_book.book.cover_url }}"
+                     alt="{{ online_book.book.title }}">
+            {% else %}
+                <div class="cover-placeholder detail-placeholder">
+                    <strong>{{ online_book.book.title }}</strong>
+                    <small>{{ online_book.book.author }}</small>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="detail-info">
+            <span class="eyebrow blue">
+                {{ online_book.get_online_category_display }}
+            </span>
+
+            <h1>{{ online_book.book.title }}</h1>
+
+            <p class="detail-author">
+                Tác giả: <b>{{ online_book.book.author }}</b>
+            </p>
+
+            <h3 class="description-title">Giới thiệu sách</h3>
+
+            <p class="description">
+                {{ online_book.book.description|default:"Chưa có giới thiệu cho sách này."|linebreaksbr }}
+            </p>
+
+            <div class="detail-tags">
+                {% if online_book.reading_type == "IMAGE" %}
+                    <span>Sách hình</span>
+                {% else %}
+                    <span>Sách chữ</span>
+                {% endif %}
+                <span>{{ chapters|length }} chương</span>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="chapter-section">
+        <div class="section-heading">
+            <h2>Danh sách chương</h2>
+            <p>Chọn chương bạn muốn đọc.</p>
+        </div>
+
+        <div class="chapter-list">
+            {% for chapter in chapters %}
+                <a class="chapter-item"
+                   href="{% url 'read_chapter' chapter.pk %}">
+                    <span>
+                        Chương {{ chapter.chapter_number }}:
+                        {{ chapter.title }}
+                    </span>
+                    <span>Đọc ngay →</span>
+                </a>
+            {% empty %}
+                <p>Sách này hiện chưa có chương được xuất bản.</p>
+            {% endfor %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}

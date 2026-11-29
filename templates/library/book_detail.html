@@ -1,0 +1,156 @@
+{% extends "library/base.html" %}
+{% block title %}{{ book.title }} | Mộc Thư{% endblock %}
+{% block content %}
+<div class="container page-wrap">
+  <div class="breadcrumbs"><a href="{% url 'home' %}">Trang chủ</a><span>›</span><a href="{% url 'book_list' %}">Sách</a><span>›</span><span>{{ book.title }}</span></div>
+  <section class="detail-layout">
+    <div class="detail-cover-wrap">{% if book.cover_url %}<img class="detail-cover" src="{{ book.cover_url }}" alt="Bìa {{ book.title }}">{% else %}<div class="cover-placeholder detail-placeholder"><span class="cover-mini">MỘC THƯ</span><strong>{{ book.title }}</strong><small>{{ book.author }}</small><span class="cover-mark">▤</span></div>{% endif %}<div class="cover-caption">TỦ SÁCH MỘC THƯ</div></div>
+    <div class="detail-info"><span class="eyebrow blue">{{ book.category.name|default:"SÁCH" }}</span><h1>{{ book.title }}</h1><p class="detail-author">Tác giả: <b>{{ book.author }}</b></p><div class="detail-rating"><span class="rating">★ 4.8</span><span class="muted">Đánh giá tham khảo</span></div><div class="detail-tags"><span>{{ book.category.name|default:"Chưa phân loại" }}</span><span>ISBN: {{ book.isbn }}</span></div>
+      <div class="detail-facts"><div><small>Nhà xuất bản</small><b>{{ book.publisher|default:"Chưa cập nhật" }}</b></div><div><small>Năm xuất bản</small><b>{{ book.published_year|default:"Chưa cập nhật" }}</b></div><div><small>Tổng số bản</small><b>{{ book.total_copies }}</b></div><div><small>Tình trạng</small><b class="{% if book.available_copies %}text-success{% else %}text-danger{% endif %}">{% if book.available_copies %}Còn {{ book.available_copies }} cuốn{% else %}Đã hết sách{% endif %}</b></div></div>
+      <h3 class="description-title">Giới thiệu sách</h3><p class="description">{{ book.description|default:"Nội dung giới thiệu cho cuốn sách này đang được cập nhật."|linebreaksbr }}</p>
+    </div>
+    
+    <aside class="borrow-panel">
+        <span class="panel-icon">▤</span>
+        <h3>Thông tin sách</h3>
+
+        <!-- Giá bán và nút mua sách -->
+        <div class="book-price">
+            <small>Giá bán</small>
+            <h2>
+                {% if book.price > 0 %}
+                    {{ book.price|floatformat:0 }} VNĐ
+                {% else %}
+                    Chưa cập nhật
+                {% endif %}
+            </h2>
+        </div>
+
+        {% if book.price > 0 %}
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'buy_book' book.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-wide">
+                        Mua sách bằng QR →
+                    </button>
+                </form>
+            {% else %}
+                <a class="btn btn-wide"
+                  href="{% url 'login' %}?next={{ request.path }}">
+                    Đăng nhập để mua sách
+                </a>
+            {% endif %}
+        {% endif %}
+
+        <hr>
+
+        <!-- Chức năng mượn sách cũ -->
+        <h3>Sách hiện có</h3>
+
+        <p class="{% if book.available_copies %}text-success{% else %}text-danger{% endif %}">
+            ● {% if book.available_copies %}Còn sách{% else %}Hết sách{% endif %}
+        </p>
+
+        {% if book.available_copies %}
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'borrow_book' book.pk %}">
+                    {% csrf_token %}
+                    <button class="btn btn-wide">
+                        Mượn sách ngay →
+                    </button>
+                </form>
+            {% else %}
+                <a class="btn btn-wide"
+                  href="{% url 'login' %}?next={{ request.path }}">
+                    Đăng nhập để mượn
+                </a>
+            {% endif %}
+        {% else %}
+            <button class="btn btn-wide" disabled>
+                Hiện đã hết sách
+            </button>
+        {% endif %}
+
+        <a class="btn btn-outline btn-wide"
+          href="{% url 'book_list' %}">
+            ← Quay lại danh sách
+        </a>
+
+        <div class="panel-tip">
+            Thời hạn mượn tiêu chuẩn: <b>14 ngày</b>
+        </div>
+    </aside>
+
+    </section>
+
+  <!-- KHU VỰC BÌNH LUẬN -->
+  <section class="comment-section">
+    <div class="comment-heading">
+      <div>
+        <span class="eyebrow blue">GÓC ĐỘC GIẢ</span>
+        <h2>Bình luận về cuốn sách</h2>
+        <p>Chia sẻ cảm nhận của bạn về cuốn sách này.</p>
+      </div>
+      <span class="comment-count">{{ comments|length }} bình luận</span>
+    </div>
+
+    <!-- Form gửi bình luận -->
+    {% if user.is_authenticated %}
+      <form method="post" class="comment-form">
+        {% csrf_token %}
+        <label for="comment-content">Viết bình luận của bạn</label>
+        <textarea
+          id="comment-content"
+          name="content"
+          rows="4"
+          maxlength="3000"
+          placeholder="Bạn nghĩ gì về cuốn sách này?"
+          required
+        ></textarea>
+        <button type="submit" class="btn">Gửi bình luận →</button>
+      </form>
+    {% else %}
+      <div class="comment-login">
+        <p>Bạn cần đăng nhập để chia sẻ cảm nhận.</p>
+        <a class="btn" href="{% url 'login' %}?next={{ request.path }}">
+          Đăng nhập ngay
+        </a>
+      </div>
+    {% endif %}
+
+    <!-- Danh sách bình luận -->
+    <div class="comment-list">
+      {% for comment in comments %}
+        <article class="comment-item">
+          <div class="comment-avatar">
+            {{ comment.user.username|first|upper }}
+          </div>
+
+          <div class="comment-body">
+            <div class="comment-meta">
+              <strong>{{ comment.user.username }}</strong>
+              <small>{{ comment.created_at|date:"H:i - d/m/Y" }}</small>
+            </div>
+            <p>{{ comment.content|linebreaksbr }}</p>
+            {% if can_manage_comments %}
+            <form method="post" action="{% url 'delete_comment' comment.pk %}"
+                  onsubmit="return confirm('Bạn có chắc muốn xóa bình luận này?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-outline">
+                    Xóa bình luận
+                </button>
+            </form>
+        {% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <div class="comment-empty">
+          <span>✎</span>
+          <p>Chưa có bình luận nào.</p>
+          <small>Hãy là người đầu tiên chia sẻ cảm nhận về cuốn sách!</small>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}
