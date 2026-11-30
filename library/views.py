@@ -600,24 +600,7 @@ def online_book_detail(request, pk):
     )
 
 
-def read_chapter(request, pk):
-    chapter = get_object_or_404(
-        Chapter.objects.select_related("online_book__book"),
-        pk=pk,
-        is_published=True,
-        online_book__is_published=True
-    )
 
-    pages = chapter.pages.all()
-
-    return render(
-        request,
-        "library/read_chapter.html",
-        {
-            "chapter": chapter,
-            "pages": pages,
-        }
-    )
 
 def create_payment_order(user, payment_type, amount, book=None, chapter=None):
     order_code = "MT" + uuid.uuid4().hex[:12].upper()
